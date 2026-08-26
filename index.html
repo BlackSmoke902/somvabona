@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>সম্ভাবনা — গণিত</title>
+<style>
+:root{
+  --green:#176b45;--green2:#228b5a;--green3:#eaf7f0;--dark:#17352a;
+  --text:#26352f;--muted:#66756f;--border:#dce7e1;--danger:#b42318;
+  --danger-bg:#fff0ef;--success:#16794a;--success-bg:#eaf8f0;
+  --info-bg:#eef8ff;--info-border:#b9ddf7;--shadow:0 10px 30px rgba(20,70,48,.09);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Noto Sans Bengali","Segoe UI",Arial,sans-serif;background:#f5f8f6;color:var(--text);line-height:1.65}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.app{min-height:100vh}
+.topbar{background:linear-gradient(135deg,#145b3c,#228b5a);color:#fff;padding:24px 18px}
+.topbar-inner{max-width:1180px;margin:auto}
+.brand{font-size:25px;font-weight:800}
+.brand-sub{opacity:.9;font-size:14px}
+.container{max-width:1180px;margin:0 auto;padding:26px 18px 50px}
+.card{background:#fff;border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow)}
+.welcome{max-width:850px;margin:30px auto;padding:30px}
+.welcome h1{text-align:center;margin:0 0 8px;font-size:32px;font-weight:800;color:var(--dark)}
+.welcome .subject{text-align:center;color:var(--muted);margin-bottom:28px}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:28px}
+.info{background:#f7faf8;border:1px solid var(--border);border-radius:13px;padding:14px;text-align:center}
+.info span{display:block;color:var(--muted);font-size:13px}.info strong{font-size:18px;color:var(--dark)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.field label{display:block;font-weight:700;margin-bottom:7px}
+.field input{width:100%;padding:13px 14px;border:1px solid #cbd9d2;border-radius:10px;outline:none}
+.field input:focus{border-color:var(--green2);box-shadow:0 0 0 3px rgba(34,139,90,.12)}
+.btn{border:0;border-radius:11px;padding:13px 20px;font-weight:800;transition:.2s}
+.btn-primary{background:var(--green2);color:#fff}.btn-primary:hover{transform:translateY(-1px);filter:brightness(.96)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.start-wrap{text-align:center;margin-top:24px}
+.notice{margin:15px 0;padding:12px 14px;border-radius:10px;font-weight:600}
+.notice.warn{background:#fff8e6;border:1px solid #f1d68a;color:#765500}
+.notice.lock{background:#fff0ef;border:1px solid #f0b5b0;color:#8d1e18}
+.exam-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:22px;align-items:start}
+.questions{display:flex;flex-direction:column;gap:18px}
+.question-card{padding:22px}
+.q-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:14px}
+.q-num{min-width:38px;height:38px;border-radius:10px;background:var(--green3);color:var(--green);display:flex;align-items:center;justify-content:center;font-weight:800}
+.question-text{font-size:18px;font-weight:800;color:var(--dark);flex:1}
+.options{display:grid;gap:10px}
+.option{position:relative}
+.option input{position:absolute;opacity:0;pointer-events:none}
+.option label{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--border);padding:13px 14px;border-radius:11px;background:#fff;cursor:pointer;transition:.15s}
+.option label:hover{border-color:#91bea7;background:#f8fcfa}
+.option input:checked + label{border-color:var(--green2);background:var(--green3)}
+.opt-letter{font-weight:800;color:var(--green);min-width:24px}
+.sidebar{position:sticky;top:18px;padding:20px}
+.sidebar h3{margin:0 0 15px;font-size:18px}
+.stat{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #edf1ef}
+.stat:last-child{border-bottom:0}
+.timer{font-size:32px;font-weight:900;text-align:center;color:var(--dark);background:#f2f8f4;border-radius:13px;padding:12px;margin-bottom:15px}
+.timer.warning{background:#ffe9e7;color:#a51d15;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.015);box-shadow:0 0 0 5px rgba(180,35,24,.07)}}
+.progress-track{height:10px;background:#e7efeb;border-radius:999px;overflow:hidden;margin:8px 0 18px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--green),#42ad77);transition:.2s}
+.submit-side{width:100%;margin-top:16px}
+.mobile-header{display:none;position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--border);padding:9px 12px;box-shadow:0 4px 15px rgba(0,0,0,.06)}
+.mobile-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800}
+.mobile-timer{font-size:18px;color:var(--green)}
+.mobile-timer.warning{color:var(--danger)}
+.mobile-progress{height:6px;background:#e7efeb;border-radius:99px;overflow:hidden;margin-top:7px}
+.mobile-progress span{display:block;height:100%;width:0;background:var(--green2)}
+.bottom-submit{display:none;margin-top:18px}
+.result-card{padding:28px}
+.result-title{text-align:center;color:var(--dark);font-size:28px;font-weight:900;margin:0 0 5px}
+.result-sub{text-align:center;color:var(--muted);margin-bottom:22px}
+.result-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.result-stat{padding:16px;border:1px solid var(--border);border-radius:13px;background:#f8fbf9;text-align:center}
+.result-stat .label{font-size:13px;color:var(--muted)}.result-stat .value{font-size:22px;font-weight:900;color:var(--dark)}
+.status-box{padding:13px 15px;border-radius:11px;margin:18px 0;font-weight:700}
+.status-ok{background:var(--success-bg);border:1px solid #b7e1ca;color:#12643f}
+.status-fail{background:#fff6e9;border:1px solid #f1d59d;color:#725000}
+.review-title{font-size:22px;font-weight:900;margin:28px 0 14px}
+.review-card{border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px}
+.review-q{font-weight:800;color:var(--dark);margin-bottom:12px}
+.review-option{padding:9px 11px;border:1px solid var(--border);border-radius:9px;margin:6px 0}
+.review-option.correct{background:var(--success-bg);border-color:#94d3ae}
+.review-option.wrong{background:var(--danger-bg);border-color:#efaaa4}
+.review-meta{font-size:14px;margin-top:10px}
+.explanation{margin-top:13px;padding:13px 15px;background:var(--info-bg);border:1px solid var(--info-border);border-radius:11px}
+.explanation strong{color:#12577a}
+.unanswered{color:#8a5b00;font-weight:800}
+.footer{text-align:center;color:#78867f;font-size:13px;margin-top:25px}
+@media(max-width:850px){
+  .exam-layout{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .mobile-header{display:block}
+  .bottom-submit{display:block}
+  .result-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+  .topbar{padding:18px 14px}.brand{font-size:21px}
+  .container{padding:15px 12px 35px}
+  .welcome{margin:10px auto;padding:20px 16px}.welcome h1{font-size:25px}
+  .info-grid{grid-template-columns:repeat(2,1fr)}
+  .form-grid{grid-template-columns:1fr}
+  .question-card{padding:16px}.question-text{font-size:16px}
+  .result-card{padding:18px 14px}
+  .result-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .result-stat{padding:12px 7px}.result-stat .value{font-size:19px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">📝 সম্ভাবনা</div>
+      <div class="brand-sub">গণিত • Interactive MCQ Examination</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="dashboard" class="card welcome">
+      <h1 id="dashTitle"></h1>
+      <div id="dashSubject" class="subject"></div>
+      <div class="info-grid">
+        <div class="info"><span>Total Questions</span><strong id="dashTotal"></strong></div>
+        <div class="info"><span>Total Time</span><strong id="dashTime"></strong></div>
+        <div class="info"><span>Correct Mark</span><strong id="dashCorrect"></strong></div>
+        <div class="info"><span>Negative Mark</span><strong id="dashNegative"></strong></div>
+        <div class="info"><span>Unanswered Mark</span><strong>0</strong></div>
+        <div class="info"><span>Total Marks</span><strong id="dashMarks"></strong></div>
+      </div>
+      <div id="dashboardNotice"></div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="studentName">Student Name <span aria-hidden="true">*</span></label>
+          <input id="studentName" type="text" autocomplete="name" maxlength="100" placeholder="Enter your name">
+        </div>
+        <div class="field">
+          <label for="studentID">ID</label>
+          <input id="studentID" type="text" autocomplete="off" maxlength="60" placeholder="Optional">
+        </div>
+      </div>
+      <div class="start-wrap">
+        <button id="startBtn" class="btn btn-primary" type="button">🚀 Start Exam</button>
+      </div>
+    </section>
+
+    <section id="examSection" class="hidden">
+      <div id="mobileHeader" class="mobile-header">
+        <div class="mobile-row">
+          <span>⏱️ <span id="mobileTimer">25:00</span></span>
+          <span>📊 <span id="mobileAnswered">0</span>/<span id="mobileTotal"></span></span>
+        </div>
+        <div class="mobile-progress"><span id="mobileProgressFill"></span></div>
+      </div>
+
+      <div class="exam-layout">
+        <div>
+          <div id="questionsContainer" class="questions"></div>
+          <div class="bottom-submit">
+            <button id="mobileSubmitBtn" class="btn btn-primary" type="button">🚀 Submit Quiz</button>
+          </div>
+        </div>
+
+        <aside class="card sidebar">
+          <h3>Exam Control</h3>
+          <div id="timer" class="timer" aria-live="polite">25:00</div>
+          <div class="stat"><span>Answered</span><strong><span id="answeredCount">0</span>/<span id="totalCount"></span></strong></div>
+          <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+          <div class="stat"><span>Progress</span><strong id="progressText">0%</strong></div>
+          <button id="sideSubmitBtn" class="btn btn-primary submit-side" type="button">🚀 Submit Quiz</button>
+        </aside>
+      </div>
+    </section>
+
+    <section id="resultSection" class="hidden card result-card">
+      <h2 class="result-title">🎉 Exam Result</h2>
+      <div id="resultStudent" class="result-sub"></div>
+      <div class="result-grid">
+        <div class="result-stat"><div class="label">মোট প্রশ্ন</div><div id="rTotal" class="value"></div></div>
+        <div class="result-stat"><div class="label">সঠিক উত্তর</div><div id="rCorrect" class="value"></div></div>
+        <div class="result-stat"><div class="label">ভুল উত্তর</div><div id="rWrong" class="value"></div></div>
+        <div class="result-stat"><div class="label">উত্তর দেওয়া হয়নি</div><div id="rUnanswered" class="value"></div></div>
+        <div class="result-stat"><div class="label">Attempted</div><div id="rAttempted" class="value"></div></div>
+        <div class="result-stat"><div class="label">Negative Marks</div><div id="rNegative" class="value"></div></div>
+        <div class="result-stat"><div class="label">Final Score</div><div id="rScore" class="value"></div></div>
+        <div class="result-stat"><div class="label">Percentage</div><div id="rPercentage" class="value"></div></div>
+        <div class="result-stat"><div class="label">Accuracy Rate</div><div id="rAccuracy" class="value"></div></div>
+      </div>
+      <div id="submissionStatus" class="status-box"></div>
+      <div class="review-title">📖 Answer Key &amp; Detailed Explanation</div>
+      <div id="reviewContainer"></div>
+    </section>
+
+    <div class="footer">Best-Effort Exam Protection • Browser-side One Attempt Protection</div>
+  </main>
+</div>
+
+<script>
+// ==================================================
+// 🔴 EDIT HERE — EXAM SETTINGS
+// ==================================================
+const QUIZ_CONFIG = {
+  title: "সম্ভাবনা",
+  subject: "গণিত",
+  timeMinutes: 25,
+  correctMark: 1,
+  negativeMark: 0.25,
+  googleScriptURL:
+    "https://script.google.com/macros/s/AKfycbzqbgbstcyuHvIEYZZFBIFY7kC5rwqJSfHPHx7H0N9zCo0plTlgCvXf1hjzHGz0nhf5SA/exec"
+};
+
+// ==================================================
+// 🔴 EDIT HERE — QUESTION DATA
+// ==================================================
+const questions = [
+  {
+    q: "P(A) = ২/৫, P(B) = ১/২ হলে P(A' ∪ B') নির্ণয় করুন, যখন A ও B স্বাধীন।",
+    options: ["১/৫", "৪/৫", "৩/৫", "২/৫"],
+    answer: 1,
+    explanation: "ডিমরগানের সূত্র অনুযায়ী, P(A' ∪ B') = ১ − P(A ∩ B)। যেহেতু A ও B স্বাধীন, P(A ∩ B) = P(A) × P(B) = ২/৫ × ১/২ = ১/৫। অতএব, P(A' ∪ B') = ১ − ১/৫ = ৪/৫।"
+  },
+  {
+    q: "যদি P(A) = ১/৩, P(B) = ১/২ এবং A ও B স্বাধীন হয়, তবে P(A ∪ B)-এর মান নির্ণয় করুন।",
+    options: ["১/২", "২/৩", "৫/৬", "১/৩"],
+    answer: 1,
+    explanation: "স্বাধীন হওয়ায় P(A ∩ B) = ১/৩ × ১/২ = ১/৬। সংযোগ সূত্র অনুযায়ী P(A ∪ B) = P(A) + P(B) − P(A ∩ B) = ১/৩ + ১/২ − ১/৬ = ২/৬ + ৩/৬ − ১/৬ = ৪/৬ = ২/৩।"
+  },
+  {
+    q: "একটি ঘটনা ঘটার সম্ভাবনা P(A) হলে ঘটনাটি না ঘটার সম্ভাবনা কত?",
+    options: ["P(A)", "১ + P(A)", "১ − P(A)", "P(A) − ১"],
+    answer: 2,
+    explanation: "কোনো ঘটনা A এবং তার বিপরীত ঘটনা A'-এর সম্ভাবনার যোগফল ১। অর্থাৎ P(A) + P(A') = ১। সুতরাং P(A') = ১ − P(A)।"
+  },
+  {
+    q: "সেপ্টেম্বর মাসে একটি শহরে ১২ দিন ভারী বৃষ্টি এবং ৯ দিন হালকা বৃষ্টি হয়েছে। সেপ্টেম্বর মাসের একটি দিন দৈবভাবে নির্বাচন করলে ওই দিনে বৃষ্টি না হওয়ার সম্ভাবনা কত?",
+    options: ["২১/৩০", "৩/১০", "৯/৩০", "১২/৩০"],
+    answer: 1,
+    explanation: "সেপ্টেম্বর মাসে মোট ৩০ দিন। বৃষ্টি হয়েছে ১২ + ৯ = ২১ দিন। বৃষ্টি হয়নি ৩০ − ২১ = ৯ দিন। অতএব P(বৃষ্টি না হওয়া) = ৯/৩০ = ৩/১০।"
+  },
+  {
+    q: "দুটি মুদ্রা একসঙ্গে নিক্ষেপ করা হলে একটিতে H এবং অন্যটিতে T আসার সম্ভাবনা কত?",
+    options: ["১/৪", "১/৩", "১/২", "১"],
+    answer: 2,
+    explanation: "দুটি মুদ্রা নিক্ষেপে মোট সম্ভাব্য ফলাফল হলো HH, HT, TH, TT। একটিতে H এবং অন্যটিতে T পাওয়ার অনুকূল ফলাফল HT ও TH—মোট ২টি। অতএব P = ২/৪ = ১/২।"
+  },
+  {
+    q: "দুটি ছক্কা একসঙ্গে ফেললে প্রাপ্ত সংখ্যা দুটির যোগফল ৯ হওয়ার সম্ভাবনা কত?",
+    options: ["১/৬", "১/৯", "১/৪", "১/৩"],
+    answer: 1,
+    explanation: "দুটি ছক্কা ফেললে মোট সম্ভাব্য ফলাফল ৬ × ৬ = ৩৬। যোগফল ৯ হওয়ার অনুকূল জোড়াগুলো হলো (৩,৬), (৪,৫), (৫,৪), (৬,৩)—মোট ৪টি। সুতরাং P = ৪/৩৬ = ১/৯।"
+  },
+  {
+    q: "একটি ছক্কা একবার নিক্ষেপ করলে ২ অথবা ৩ দ্বারা বিভাজ্য সংখ্যা আসার সম্ভাবনা কত?",
+    options: ["১/৩", "১/২", "২/৩", "৫/৬"],
+    answer: 2,
+    explanation: "ছক্কার সম্ভাব্য ফলাফল ১, ২, ৩, ৪, ৫, ৬। ২ অথবা ৩ দ্বারা বিভাজ্য সংখ্যা হলো ২, ৩, ৪, ৬—মোট ৪টি। অতএব P = ৪/৬ = ২/৩।"
+  },
+  {
+    q: "একটি ঝুড়িতে ৬টি আপেল এবং ৫টি কমলা আছে। কমপক্ষে একটি কমলা নিশ্চিতভাবে পেতে কতগুলো ফল নিতে হবে?",
+    options: ["১", "২", "৮", "৭"],
+    answer: 3,
+    explanation: "সর্বোচ্চ প্রতিকূল পরিস্থিতিতে প্রথম ৬টি ফলই আপেল হতে পারে। তাই ৬টি ফল নেওয়ার পরও কমলা পাওয়ার নিশ্চয়তা নেই। কিন্তু ৭ম ফলটি অবশ্যই কমলা হবে। অতএব, কমপক্ষে ৭টি ফল নিতে হবে।"
+  },
+  {
+    q: "একটি থলিতে ৭টি নীল বল, ৯টি সাদা বল এবং ৮টি কালো বল আছে। দৈবভাবে একটি বল তুললে সেটি সাদা না হওয়ার সম্ভাবনা কত?",
+    options: ["৫/৮", "৩/৮", "২/৩", "৩/৪"],
+    answer: 0,
+    explanation: "মোট বল = ৭ + ৯ + ৮ = ২৪। সাদা নয় এমন বল = ৭ + ৮ = ১৫। তাই P(সাদা নয়) = ১৫/২৪ = ৫/৮।"
+  },
+  {
+    q: "৩১ থেকে ৪০ পর্যন্ত সংখ্যা থেকে দৈবভাবে একটি সংখ্যা নিলে সেটি মৌলিক সংখ্যা হওয়ার সম্ভাবনা কত?",
+    options: ["১/৫", "৩/১০", "২/৫", "১/২"],
+    answer: 0,
+    explanation: "৩১ থেকে ৪০ পর্যন্ত মোট সংখ্যা = ৪০ − ৩১ + ১ = ১০। মৌলিক সংখ্যা হলো ৩১ ও ৩৭—অর্থাৎ ২টি। সুতরাং P = ২/১০ = ১/৫।"
+  },
+  {
+    q: "১ থেকে ৪৮৪ পর্যন্ত সংখ্যাগুলোর একটি সংখ্যা দৈবভাবে নির্বাচন করা হলে সংখ্যাটি পূর্ণবর্গ হওয়ার সম্ভাবনা কত?",
+    options: ["১/২২", "১/২৪", "১/২০", "১/১৮"],
+    answer: 0,
+    explanation: "১ থেকে ৪৮৪ পর্যন্ত পূর্ণবর্গ সংখ্যা হলো ১², ২², ৩², …, ২২²। কারণ ২২² = ৪৮৪। অতএব মোট পূর্ণবর্গ সংখ্যা ২২টি এবং মোট সংখ্যা ৪৮৪টি। তাই P = ২২/৪৮৪ = ১/২২।"
+  },
+  {
+    q: "একটি বিশেষ ক্লাবে ৫ জন মহিলা ও ৫ জন পুরুষ আছে। দৈবভাবে ২ জন প্রার্থী নির্বাচন করলে দুজনই মহিলা হওয়ার সম্ভাবনা কত?",
+    options: ["২/৯", "৫/১৮", "১/২", "১/৪"],
+    answer: 0,
+    explanation: "মোট ১০ জন থেকে ২ জন নির্বাচন করার উপায় = ১০C২ = ৪৫। ৫ জন মহিলা থেকে ২ জন নির্বাচন করার উপায় = ৫C২ = ১০। অতএব P = ১০/৪৫ = ২/৯।"
+  },
+  {
+    q: "এক প্যাকেট তাস থেকে দৈবভাবে ২টি তাস নেওয়া হলো। তাস দুটি রাজা হওয়ার সম্ভাবনা কত?",
+    options: ["২/২২২", "১/২২৩", "১/২২১", "২/২১৩"],
+    answer: 2,
+    explanation: "৫২টি তাস থেকে ২টি নেওয়ার উপায় = ৫২C২ = ১৩২৬। ৪টি রাজা থেকে ২টি রাজা নেওয়ার উপায় = ৪C২ = ৬। সুতরাং P = ৬/১৩২৬ = ১/২২১।"
+  },
+  {
+    q: "P(A ∩ B) = ১/৪, P(A ∪ B) = ৩/৪ এবং P(A) = ১/৩ হলে P(B)-এর মান কত?",
+    options: ["১/৩", "১/২", "২/৩", "৩/৪"],
+    answer: 2,
+    explanation: "সংযোগ সূত্র অনুযায়ী P(A ∪ B) = P(A) + P(B) − P(A ∩ B)। অতএব ৩/৪ = ১/৩ + P(B) − ১/৪। তাই P(B) = ৩/৪ − ১/৩ + ১/৪ = ৯/১২ − ৪/১২ + ৩/১২ = ৮/১২ = ২/৩।"
+  },
+  {
+    q: "একটি নিরপেক্ষ ছক্কা একবার নিক্ষেপ করা হলে বিজোড় অথবা মৌলিক সংখ্যা আসার সম্ভাবনা কত?",
+    options: ["১/২", "২/৩", "৫/৬", "১/৩"],
+    answer: 1,
+    explanation: "বিজোড় সংখ্যা = ১, ৩, ৫। মৌলিক সংখ্যা = ২, ৩, ৫। বিজোড় অথবা মৌলিক সংখ্যা = ১, ২, ৩, ৫—মোট ৪টি। অতএব P = ৪/৬ = ২/৩।"
+  },
+  {
+    q: "৪২ থেকে ৬২ পর্যন্ত সংখ্যাগুলো থেকে দৈবভাবে একটি সংখ্যা বাছাই করা হলে সংখ্যাটি ৩-এর গুণিতক হওয়ার সম্ভাবনা কত?",
+    options: ["১/৩", "৭/১৪", "১/৪", "২/৭"],
+    answer: 0,
+    explanation: "৪২ থেকে ৬২ পর্যন্ত মোট সংখ্যা = ৬২ − ৪২ + ১ = ২১। ৩-এর গুণিতকগুলো হলো ৪২, ৪৫, ৪৮, ৫১, ৫৪, ৫৭, ৬০—অর্থাৎ ৭টি। সুতরাং P = ৭/২১ = ১/৩।"
+  },
+  {
+    q: "একটি ঝুড়িতে ৬টি লাল, ৫টি সবুজ এবং ৪টি নীল বল আছে। দৈবভাবে একটি বল তুললে সেটি লাল না হওয়ার সম্ভাবনা কত?",
+    options: ["২/৫", "৩/৫", "৭/১৫", "৮/১৫"],
+    answer: 1,
+    explanation: "মোট বল = ৬ + ৫ + ৪ = ১৫। লাল নয় এমন বল = ৫ + ৪ = ৯। অতএব P(লাল নয়) = ৯/১৫ = ৩/৫।"
+  },
+  {
+    q: "চারটি নিরপেক্ষ মুদ্রা একসঙ্গে নিক্ষেপ করা হলে সবকটিতেই ‘Head’ (H) আসার সম্ভাবনা কত?",
+    options: ["১/১৬", "১/৪", "৩/৮", "১/৮"],
+    answer: 0,
+    explanation: "চারটি মুদ্রার মোট সম্ভাব্য ফলাফল = ২⁴ = ১৬। সবকটিতে H আসার অনুকূল ফলাফল শুধু HHHH—অর্থাৎ ১টি। সুতরাং P = ১/১৬।"
+  },
+  {
+    q: "১ থেকে ৩০ পর্যন্ত সংখ্যাগুলো থেকে দৈবচয়ন উপায়ে একটি সংখ্যা বেছে নিলে সেটি জোড় সংখ্যা হওয়ার সম্ভাবনা কত?",
+    options: ["১/৩", "১/২", "২/৩", "৩/৫"],
+    answer: 1,
+    explanation: "১ থেকে ৩০ পর্যন্ত মোট সংখ্যা ৩০টি। জোড় সংখ্যা রয়েছে ১৫টি। অতএব P = ১৫/৩০ = ১/২।"
+  },
+  {
+    q: "A এবং B দুটি স্বাধীন ঘটনা হলে এবং P(A) = ০.৬, P(B) = ০.৩ হলে P(A ∩ B)-এর মান কত?",
+    options: ["০.৯", "০.১৮", "০.৩", "০.২"],
+    answer: 1,
+    explanation: "স্বাধীন ঘটনার ক্ষেত্রে P(A ∩ B) = P(A) × P(B)। অতএব P(A ∩ B) = ০.৬ × ০.৩ = ০.১৮। সুতরাং সঠিক উত্তর ০.১৮।"
+  }
+];
+
+// ==================================================
+// Application State
+// ==================================================
+let examStarted = false;
+let submitted = false;
+let timerInterval = null;
+let tabSwitchCount = 0;
+let attemptKey = "";
+let studentName = "";
+let studentID = "";
+let shuffledOptions = [];
+let answers = [];
+let protectionActive = false;
+let historyPushed = false;
+
+// ==================================================
+// Dashboard
+// ==================================================
+function $(id){ return document.getElementById(id); }
+
+function renderDashboard(){
+  $("dashTitle").textContent = QUIZ_CONFIG.title;
+  $("dashSubject").textContent = QUIZ_CONFIG.subject;
+  $("dashTotal").textContent = questions.length;
+  $("dashTime").textContent = QUIZ_CONFIG.timeMinutes + " মিনিট";
+  $("dashCorrect").textContent = "+" + QUIZ_CONFIG.correctMark;
+  $("dashNegative").textContent = "−" + QUIZ_CONFIG.negativeMark;
+  $("dashMarks").textContent = formatNumber(questions.length * QUIZ_CONFIG.correctMark);
+  $("totalCount").textContent = questions.length;
+  $("mobileTotal").textContent = questions.length;
+  checkExistingAttempt();
+}
+
+// ==================================================
+// Student Information
+// ==================================================
+function normalizeName(v){ return v.trim().replace(/\s+/g," ").toLowerCase(); }
+function normalizeID(v){ return v.trim().replace(/\s+/g," ").toLowerCase(); }
+
+function buildAttemptKey(){
+  const raw = normalizeName(studentName) + "|" + normalizeID(studentID) + "|" + QUIZ_CONFIG.title.trim().toLowerCase();
+  return "quiz_attempt_v1_" + btoa(unescape(encodeURIComponent(raw))).replace(/[^a-zA-Z0-9_-]/g,"");
+}
+
+function checkExistingAttempt(){
+  const name = $("studentName").value.trim();
+  const id = $("studentID").value.trim();
+  if(!name){
+    $("dashboardNotice").innerHTML = "";
+    $("startBtn").disabled = false;
+    return false;
+  }
+  studentName = name; studentID = id;
+  attemptKey = buildAttemptKey();
+  try{
+    if(localStorage.getItem(attemptKey) === "completed"){
+      $("dashboardNotice").innerHTML = '<div class="notice lock">🔒 You have already attempted this exam.</div>';
+      $("startBtn").disabled = true;
+      return true;
+    }
+  }catch(e){}
+  $("dashboardNotice").innerHTML = "";
+  $("startBtn").disabled = false;
+  return false;
+}
+
+// ==================================================
+// Option Randomization
+// ==================================================
+function shuffleArray(arr){
+  const copy = arr.map((item,index)=>({item,index}));
+  for(let i=copy.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [copy[i],copy[j]]=[copy[j],copy[i]];
+  }
+  return copy;
+}
+
+function prepareOptions(){
+  shuffledOptions = questions.map(q => shuffleArray(q.options));
+  answers = Array(questions.length).fill(null);
+}
+
+// ==================================================
+// Render Questions
+// ==================================================
+function renderQuestions(){
+  const container = $("questionsContainer");
+  if(!Array.isArray(questions) || !questions.length) throw new Error("Quiz data is empty.");
+  container.innerHTML = "";
+  questions.forEach((q, qi)=>{
+    const card = document.createElement("article");
+    card.className = "card question-card";
+    const head = document.createElement("div");
+    head.className = "q-head";
+    head.innerHTML = '<div class="q-num">'+(qi+1)+'</div><div class="question-text"></div>';
+    head.querySelector(".question-text").textContent = q.q;
+    card.appendChild(head);
+
+    const opts = document.createElement("div");
+    opts.className = "options";
+    shuffledOptions[qi].forEach((entry, oi)=>{
+      const option = document.createElement("div");
+      option.className = "option";
+      const inputId = "q"+qi+"o"+oi;
+      const input = document.createElement("input");
+      input.type="radio"; input.name="question"+qi; input.id=inputId;
+      input.value=String(entry.index); input.dataset.qi=qi;
+      input.setAttribute("aria-label", entry.item);
+      input.addEventListener("change", handleAnswer);
+      const label = document.createElement("label");
+      label.htmlFor=inputId;
+      const letter=document.createElement("span"); letter.className="opt-letter";
+      letter.textContent=String.fromCharCode(2453+oi)+")";
+      const text=document.createElement("span"); text.textContent=entry.item;
+      label.append(letter,text);
+      option.append(input,label);
+      opts.appendChild(option);
+    });
+    card.appendChild(opts);
+    container.appendChild(card);
+  });
+}
+
+// ==================================================
+// Start Exam
+// ==================================================
+function startExam(){
+  try{
+    studentName=$("studentName").value.trim();
+    studentID=$("studentID").value.trim();
+
+    if(!studentName){
+      $("dashboardNotice").innerHTML='<div class="notice warn">⚠️ Please enter your name before starting the exam.</div>';
+      $("studentName").focus();
+      return;
+    }
+
+    attemptKey=buildAttemptKey();
+    if(checkExistingAttempt()) return;
+
+    prepareOptions();
+    renderQuestions();
+    examStarted=true;
+    submitted=false;
+    tabSwitchCount=0;
+    protectionActive=true;
+    $("dashboard").classList.add("hidden");
+    $("examSection").classList.remove("hidden");
+    $("resultSection").classList.add("hidden");
+    activateProtection();
+    startTimer();
+    updateProgress();
+
+    // Best-effort back navigation handling.
+    try{
+      history.pushState({quizGuard:true},"",location.href);
+      historyPushed=true;
+    }catch(e){}
+    window.scrollTo({top:0,behavior:"smooth"});
+  }catch(error){
+    handleFatalError(error);
+  }
+}
+
+// ==================================================
+// Answer Handling
+// ==================================================
+function handleAnswer(e){
+  if(submitted) return;
+  const qi=Number(e.target.dataset.qi);
+  answers[qi]=Number(e.target.value);
+  updateProgress();
+}
+
+// ==================================================
+// Progress
+// ==================================================
+function updateProgress(){
+  const answered=answers.filter(v=>v!==null).length;
+  const total=questions.length;
+  const pct=total ? (answered/total)*100 : 0;
+  $("answeredCount").textContent=answered;
+  $("progressText").textContent=pct.toFixed(0)+"%";
+  $("progressFill").style.width=pct+"%";
+  $("mobileAnswered").textContent=answered;
+  $("mobileProgressFill").style.width=pct+"%";
+}
+
+// ==================================================
+// Timer
+// ==================================================
+let timeLeftSeconds=QUIZ_CONFIG.timeMinutes*60;
+
+function startTimer(){
+  clearInterval(timerInterval);
+  timeLeftSeconds=Math.max(0,Math.floor(Number(QUIZ_CONFIG.timeMinutes)*60));
+  updateTimerUI();
+  timerInterval=setInterval(()=>{
+    if(!examStarted || submitted){
+      clearInterval(timerInterval);
+      return;
+    }
+    timeLeftSeconds--;
+    updateTimerUI();
+    if(timeLeftSeconds<=0){
+      clearInterval(timerInterval);
+      submitExam("time");
+    }
+  },1000);
+}
+
+function formatTime(sec){
+  const m=Math.floor(sec/60).toString().padStart(2,"0");
+  const s=(sec%60).toString().padStart(2,"0");
+  return m+":"+s;
+}
+
+function updateTimerUI(){
+  const text=formatTime(Math.max(0,timeLeftSeconds));
+  $("timer").textContent=text;
+  $("mobileTimer").textContent=text;
+  const warning=timeLeftSeconds<=60;
+  $("timer").classList.toggle("warning",warning);
+  $("mobileTimer").classList.toggle("warning",warning);
+}
+
+// ==================================================
+// Browser Protection
+// ==================================================
+function beforeUnloadHandler(e){
+  if(examStarted && !submitted){
+    e.preventDefault();
+    e.returnValue="";
+  }
+}
+
+function keyProtection(e){
+  if(!examStarted || submitted) return;
+  const key=e.key.toLowerCase();
+  if((e.ctrlKey||e.metaKey) && ["c","x","v","a","s"].includes(key)){
+    e.preventDefault();
+    return false;
+  }
+}
+
+function contextHandler(e){
+  if(examStarted && !submitted) e.preventDefault();
+}
+
+function selectHandler(e){
+  if(examStarted && !submitted) e.preventDefault();
+}
+
+function dragHandler(e){
+  if(examStarted && !submitted) e.preventDefault();
+}
+
+function activateProtection(){
+  window.addEventListener("beforeunload",beforeUnloadHandler);
+  document.addEventListener("keydown",keyProtection,true);
+  document.addEventListener("contextmenu",contextHandler,true);
+  document.addEventListener("selectstart",selectHandler,true);
+  document.addEventListener("dragstart",dragHandler,true);
+  document.addEventListener("cut",contextHandler,true);
+  document.addEventListener("copy",contextHandler,true);
+  document.addEventListener("paste",contextHandler,true);
+  document.addEventListener("visibilitychange",handleVisibilityChange);
+  window.addEventListener("popstate",handlePopState);
+}
+
+function removeProtection(){
+  protectionActive=false;
+  window.removeEventListener("beforeunload",beforeUnloadHandler);
+  document.removeEventListener("keydown",keyProtection,true);
+  document.removeEventListener("contextmenu",contextHandler,true);
+  document.removeEventListener("selectstart",selectHandler,true);
+  document.removeEventListener("dragstart",dragHandler,true);
+  document.removeEventListener("cut",contextHandler,true);
+  document.removeEventListener("copy",contextHandler,true);
+  document.removeEventListener("paste",contextHandler,true);
+  document.removeEventListener("visibilitychange",handleVisibilityChange);
+  window.removeEventListener("popstate",handlePopState);
+}
+
+// ==================================================
+// Tab Switching Detection
+// ==================================================
+function handleVisibilityChange(){
+  if(!examStarted || submitted || !protectionActive) return;
+  if(document.visibilityState==="hidden"){
+    tabSwitchCount++;
+    if(tabSwitchCount>=3){
+      setTimeout(()=>submitExam("tab-switch"),0);
+      return;
+    }
+    const countText=tabSwitchCount===1
+      ? "⚠️ Warning! You have left the exam tab."
+      : "⚠️ Warning! You have left the exam tab. Tab switch count: "+tabSwitchCount;
+    setTimeout(()=>{ if(!submitted) alert(countText); },80);
+  }
+}
+
+function handlePopState(){
+  if(examStarted && !submitted){
+    try{ history.pushState({quizGuard:true},"",location.href); }catch(e){}
+    alert("⚠️ Please stay on the exam page until you submit the exam.");
+  }
+}
+
+// ==================================================
+// Submit
+// ==================================================
+function submitClicked(){
+  try{
+    if(submitted) return;
+    const total=questions.length;
+    const answered=answers.filter(v=>v!==null).length;
+    const unanswered=total-answered;
+    const ok=confirm(
+      "আপনি কি পরীক্ষা জমা দিতে চান?\n\n"+
+      "মোট প্রশ্ন: "+total+"\n"+
+      "উত্তর দেওয়া হয়েছে: "+answered+"\n"+
+      "উত্তর দেওয়া হয়নি: "+unanswered+"\n\n"+
+      "OK চাপলে পরীক্ষা জমা হবে।"
+    );
+    if(ok) submitExam("manual");
+  }catch(error){
+    handleFatalError(error);
+  }
+}
+
+async function submitExam(reason){
+  try{
+    if(submitted) return;
+    submitted=true;
+    examStarted=false;
+    clearInterval(timerInterval);
+
+    document.querySelectorAll('input[type="radio"]').forEach(el=>el.disabled=true);
+    $("sideSubmitBtn").disabled=true;
+    $("mobileSubmitBtn").disabled=true;
+
+    const result=calculateScore();
+    await showResult(result);
+    await submitToGoogleSheet(result);
+    markAttemptCompleted();
+    removeProtection();
+  }catch(error){
+    try{
+      const fallback=calculateScore();
+      await showResult(fallback);
+      $("submissionStatus").className="status-box status-fail";
+      $("submissionStatus").textContent="⚠️ Your result was calculated, but there was a problem saving the result. Please contact the administrator.";
+      markAttemptCompleted();
+      removeProtection();
+    }catch(innerError){
+      handleFatalError(innerError);
+    }
+  }
+}
+
+// ==================================================
+// Score Calculation
+// ==================================================
+function calculateScore(){
+  let correct=0, wrong=0, unanswered=0;
+  questions.forEach((q,i)=>{
+    if(answers[i]===null) unanswered++;
+    else if(answers[i]===q.answer) correct++;
+    else wrong++;
+  });
+  const negativeMarks=wrong*Number(QUIZ_CONFIG.negativeMark);
+  const finalScore=(correct*Number(QUIZ_CONFIG.correctMark))-negativeMarks;
+  const totalMarks=questions.length*Number(QUIZ_CONFIG.correctMark);
+  const percentage=totalMarks ? (finalScore/totalMarks)*100 : 0;
+  const attempted=correct+wrong;
+  const accuracy=attempted ? (correct/attempted)*100 : 0;
+  return {total:questions.length,correct,wrong,unanswered,attempted,negativeMarks,finalScore,totalMarks,percentage,accuracy};
+}
+
+function formatNumber(n){
+  const x=Number(n);
+  if(Number.isInteger(x)) return String(x);
+  return x.toFixed(2).replace(/\.00$/,"");
+}
+
+// ==================================================
+// Google Sheets Submission
+// ==================================================
+async function submitToGoogleSheet(result){
+  const resultData={
+    name:studentName,
+    id:studentID,
+    exam:QUIZ_CONFIG.title,
+    total:result.total,
+    correct:result.correct,
+    wrong:result.wrong,
+    unanswered:result.unanswered,
+    finalScore:result.finalScore
+  };
+
+  try{
+    const response=await fetch(QUIZ_CONFIG.googleScriptURL,{
+      method:"POST",
+      mode:"no-cors",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify(resultData),
+      keepalive:true
+    });
+    $("submissionStatus").className="status-box status-ok";
+    $("submissionStatus").textContent="✅ Your exam has been submitted successfully.";
+  }catch(error){
+    $("submissionStatus").className="status-box status-fail";
+    $("submissionStatus").textContent="⚠️ Your result was calculated, but there was a problem saving the result. Please contact the administrator.";
+  }
+}
+
+// ==================================================
+// One Attempt — LocalStorage
+// ==================================================
+function markAttemptCompleted(){
+  try{
+    if(attemptKey) localStorage.setItem(attemptKey,"completed");
+  }catch(error){}
+}
+
+// ==================================================
+// Result
+// ==================================================
+async function showResult(result){
+  $("examSection").classList.add("hidden");
+  $("dashboard").classList.add("hidden");
+  $("resultSection").classList.remove("hidden");
+
+  $("resultStudent").textContent="Name: "+studentName+(studentID ? " • ID: "+studentID : "");
+  $("rTotal").textContent=result.total;
+  $("rCorrect").textContent=result.correct;
+  $("rWrong").textContent=result.wrong;
+  $("rUnanswered").textContent=result.unanswered;
+  $("rAttempted").textContent=result.attempted;
+  $("rNegative").textContent=formatNumber(result.negativeMarks);
+  $("rScore").textContent=formatNumber(result.finalScore);
+  $("rPercentage").textContent=result.percentage.toFixed(2)+"%";
+  $("rAccuracy").textContent=result.accuracy.toFixed(2)+"%";
+
+  renderReview();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+// ==================================================
+// Answer Review
+// ==================================================
+function renderReview(){
+  const box=$("reviewContainer");
+  box.innerHTML="";
+  questions.forEach((q,qi)=>{
+    const card=document.createElement("article");
+    card.className="review-card";
+
+    const title=document.createElement("div");
+    title.className="review-q";
+    title.textContent=(qi+1)+". "+q.q;
+    card.appendChild(title);
+
+    const selected=answers[qi];
+    const optionsWrap=document.createElement("div");
+
+    shuffledOptions[qi].forEach(entry=>{
+      const div=document.createElement("div");
+      div.className="review-option";
+      if(entry.index===q.answer) div.classList.add("correct");
+      if(selected!==null && entry.index===selected && selected!==q.answer) div.classList.add("wrong");
+
+      const prefix=String.fromCharCode(2453 + shuffledOptions[qi].findIndex(x=>x.index===entry.index));
+      let marker="";
+      if(entry.index===q.answer) marker=" ✓";
+      if(selected!==null && entry.index===selected && selected!==q.answer) marker=" ✗";
+      div.textContent=prefix+") "+entry.item+marker;
+      optionsWrap.appendChild(div);
+    });
+    card.appendChild(optionsWrap);
+
+    const meta=document.createElement("div");
+    meta.className="review-meta";
+    if(selected===null){
+      meta.innerHTML='<span class="unanswered">⚠️ উত্তর দেওয়া হয়নি</span><br>সঠিক উত্তর: <strong>'+q.options[q.answer]+'</strong>';
+    }else{
+      meta.innerHTML=(selected===q.answer
+        ? "🟢 Status: Correct"
+        : "🔴 Status: Wrong")+
+        "<br>আপনার নির্বাচিত উত্তর: <strong>"+q.options[selected]+"</strong>"+
+        "<br>সঠিক উত্তর: <strong>"+q.options[q.answer]+"</strong>";
+    }
+    card.appendChild(meta);
+
+    const exp=document.createElement("div");
+    exp.className="explanation";
+    exp.innerHTML="<strong>💡 ব্যাখ্যা</strong><br>";
+    const expText=document.createElement("span");
+    expText.textContent=q.explanation;
+    exp.appendChild(expText);
+    card.appendChild(exp);
+
+    box.appendChild(card);
+  });
+}
+
+// ==================================================
+// Error Handling
+// ==================================================
+function handleFatalError(error){
+  console.error(error);
+  clearInterval(timerInterval);
+  if(!submitted){
+    submitted=true;
+    examStarted=false;
+    removeProtection();
+  }
+  const msg="⚠️ একটি অপ্রত্যাশিত সমস্যা হয়েছে। আপনার ফলাফল প্রদর্শনের চেষ্টা করা হয়েছে।";
+  if($("resultSection")){
+    $("dashboard").classList.add("hidden");
+    $("examSection").classList.add("hidden");
+    $("resultSection").classList.remove("hidden");
+    $("submissionStatus").className="status-box status-fail";
+    $("submissionStatus").textContent=msg;
+  }else{
+    alert(msg);
+  }
+}
+
+// ==================================================
+// Event Bindings
+// ==================================================
+$("startBtn").addEventListener("click",startExam);
+$("studentName").addEventListener("input",()=>checkExistingAttempt());
+$("studentID").addEventListener("input",()=>checkExistingAttempt());
+$("sideSubmitBtn").addEventListener("click",submitClicked);
+$("mobileSubmitBtn").addEventListener("click",submitClicked);
+
+window.addEventListener("error",(event)=>{
+  if(examStarted && !submitted) console.error("Unexpected error:",event.error||event.message);
+});
+window.addEventListener("unhandledrejection",(event)=>{
+  if(examStarted && !submitted) console.error("Unhandled promise rejection:",event.reason);
+});
+
+// Initial render
+renderDashboard();
+</script>
+</body>
+</html>
